@@ -33,7 +33,7 @@
 
 ### 1. Installation
 ```bash
-git clone https://github.com/your-repo/ip-risk-api.git
+git clone https://github.com/MrAnuke/ReputationAPI.git
 cd ip-risk-api
 python -m venv venv
 venv\Scripts\activate  # On Windows

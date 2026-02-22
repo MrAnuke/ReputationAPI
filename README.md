@@ -54,21 +54,24 @@ python app/main.py
 ```
 The API will be available at: `http://localhost:8000`
 
----
-### Or via uvicorn directly:
+> [!warning]
+> Do not use in production!
+
+### Or via uvicorn for production:
 
 ```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port {PORT}
 ```
 
 ## 📡 API Endpoints
 
-| Method | Path             | Description                                    |
-| `POST`| `/api/check`     | Main IP/domain check endpoint                  |
-| `GET` | `/api/check`     | Simple endpoint for browser tests              |
-| `GET` | `/ping`          | Monitoring external OSINT services status     |
-| `GET` | `/docs`          | Interactive documentation (Swagger-style)      |
-| `GET` | `/ip/AdminPanel` | Management panel and statistics                |
+| Method | Path             | Description                               |
+|:------:|:-----------------|:------------------------------------------|
+| `POST` | `/api/check`     | Main IP/domain check endpoint             |
+| `GET`  | `/api/check`     | Simple endpoint for browser tests         |
+| `GET`  | `/ping`          | Monitoring external OSINT services status |
+| `GET`  | `/docs`          | Interactive documentation (Swagger-style) |
+| `GET`  | `/ip/AdminPanel` | Management panel and statistics           |
 
 ### Request Example
 ```bash
@@ -82,6 +85,7 @@ curl -X POST "http://localhost:8000/api/check" \
 ## ⚖️ Risk Score Logic
 
 | Level | Range | Description |
+|:---|:---|:---|
 | 🟢 **Safe** | 0 - 14 | Safe, trusted networks |
 | 🟡 **Low** | 15 - 39 | Minimal risks, VPN possible |
 | 🟠 **Suspicious** | 40 - 69 | Suspicious activity, spam lists |

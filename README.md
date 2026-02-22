@@ -97,5 +97,9 @@ curl -X POST "http://localhost:8000/api/check" \
 ---
 
 ## 📝 License
+
+**GNU General Public License v3.0**
+
 Created for professional use in cybersecurity and OSINT analysis.
+
 👤 **Author**: https://t.me/MRanuke

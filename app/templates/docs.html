@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation - IP Risk API</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/docs.css">
+    <style>
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(15, 17, 26, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            height: 70px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-glow"></div>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <img src="/static/i.png" alt="Logo" class="logo-img" draggable="false"
+                        oncontextmenu="return false;">
+                    <span>IP Risk API</span>
+                </div>
+                <div class="nav-links" id="navLinks">
+                    <a href="/">Home</a>
+                    <a href="/ping">Status</a>
+                    <a href="#" class="active">Docs</a>
+                    <a href="/ip/AdminPanel" class="btn-secondary">Admin Panel</a>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="mobile-menu-btn" id="sidebarToggle" title="Toggle Sidebar">
+                        <i class="fa-solid fa-list-ul"></i>
+                    </button>
+                    <button class="mobile-menu-btn" id="mobileMenuBtn" title="Toggle Menu">
+                        <span class="burger-line"></span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Full Width Layout -->
+    <div class="docs-layout">
+
+        <!-- Sidebar -->
+        <aside class="docs-sidebar" id="docsSidebar">
+            <nav class="docs-nav">
+                <h4>Overview</h4>
+                <a href="#introduction" class="active">Introduction</a>
+                <a href="#features">Features</a>
+                <a href="#sources">OSINT Sources</a>
+
+                <h4>API Reference</h4>
+                <a href="#authentication">Authentication</a>
+                <a href="#check-ip">Check Endpoint</a>
+                <a href="#code-examples">Code Examples</a>
+                <a href="#response-format">Response Format</a>
+                <a href="#errors">Error Codes</a>
+
+                <h4>Risk Logic</h4>
+                <a href="#risk-score">Risk Scoring</a>
+                <a href="#factors">Risk Factors</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content (Centered column inside) -->
+        <main class="docs-content">
+            <div class="content-wrapper">
+                <div id="introduction" class="docs-section">
+                    <h1>IP Risk API Documentation</h1>
+                    <p>The IP Risk API is a high-performance OSINT service designed for cybersecurity professionals and
+                        developers. It instantly analyzes IP addresses and domains to detect threats, anonymizers, and
+                        reputation issues.</p>
+                </div>
+
+                <div id="features" class="docs-section">
+                    <h2>Key Features</h2>
+                    <ul>
+                        <li><strong>Instant Analysis</strong>: Fast async lookups for IPs and domains.</li>
+                        <li><strong>Map Visualization</strong>: Integrated interactive Leaflet.js map for location
+                            tracking.</li>
+                        <li><strong>Anonymizer Detection</strong>: Accurate identification of VPNs, Proxies, Tor Exit
+                            Nodes.</li>
+                        <li><strong>Risk Scoring</strong>: Transparent 0-100 score engine based on weighted threats.
+                        </li>
+                        <li><strong>Explainable AI</strong>: Detailed risk explanations for SOC, Antifraud, and Users.
+                        </li>
+                        <li><strong>Threat Intelligence</strong>: Aggregated data from Spamhaus, Abuse.ch, and more.
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="sources" class="docs-section">
+                    <h2>Data Sources</h2>
+                    <p>We aggregate and correlate data from industry-standard feeds:</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Source</th>
+                                <th>Data Type</th>
+                                <th>Update Freq</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="param-name">ip-api.com</td>
+                                <td>Geolocation, ASN, Hosting Type</td>
+                                <td>Real-time</td>
+                            </tr>
+                            <tr>
+                                <td class="param-name">Leaflet.js</td>
+                                <td>Interactive Map Tiles</td>
+                                <td>Up-to-date</td>
+                            </tr>
+                            <tr>
+                                <td class="param-name">Spamhaus ZEN</td>
+                                <td>IP Reputation (Spam, Exploits)</td>
+                                <td>Real-time</td>
+                            </tr>
+                            <tr>
+                                <td class="param-name">Abuse.ch</td>
+                                <td>Botnet C2, Malware</td>
+                                <td>Daily</td>
+                            </tr>
+                            <tr>
+                                <td class="param-name">Tor Project</td>
+                                <td>Tor Exit Nodes</td>
+                                <td>Hourly</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="authentication" class="docs-section">
+                    <h2>Authentication</h2>
+                    <p>The API is currently accessible publicly for demonstration purposes. However, rigorous rate
+                        limiting is enforced to ensure fair usage.</p>
+                    <ul>
+                        <li><strong>Limit</strong>: 100 requests per minute per IP address.</li>
+                        <li><strong>Header</strong>: <code>X-RateLimit-Remaining</code> indicates your remaining quota.
+                        </li>
+                    </ul>
+                </div>
+
+                <div id="check-ip" class="docs-section">
+                    <h2>Check Endpoint</h2>
+                    <p>Submit a target to receive a comprehensive security report.</p>
+
+                    <div class="endpoint-badge">
+                        <span class="method post">POST</span>
+                        <span class="url">/api/check</span>
+                    </div>
+
+                    <h3>Request Body</h3>
+                    <pre><code class="language-json">{
+  "target": "8.8.8.8"
+}</code></pre>
+                    <p>The <code>target</code> field supports IPv4, IPv6, Domain names, and full URLs.</p>
+                </div>
+
+                <div id="code-examples" class="docs-section">
+                    <h2>Code Examples</h2>
+                    <p>Integrate IP Risk API into your workflow using your favorite language.</p>
+
+                    <div class="code-tabs">
+                        <div class="tabs-header">
+                            <button class="tab-btn active" onclick="showTab(event, 'py-code')">Python</button>
+                            <button class="tab-btn" onclick="showTab(event, 'php-code')">PHP</button>
+                            <button class="tab-btn" onclick="showTab(event, 'js-code')">JavaScript</button>
+                            <button class="tab-btn" onclick="showTab(event, 'go-code')">Go</button>
+                            <button class="tab-btn" onclick="showTab(event, 'curl-code')">cURL</button>
+                        </div>
+                        <div class="tabs-content">
+                            <!-- Python -->
+                            <div id="py-code" class="tab-pane active">
+                                <div class="code-wrapper">
+                                    <button class="copy-btn" onclick="copyCode(this)"><i
+                                            class="fa-regular fa-copy"></i></button>
+                                    <pre><code class="language-python">import requests
+import json
+
+def check_ip(target):
+    url = "http://your-domain.com/api/check"
+    payload = {"target": target}
+    headers = {"Content-Type": "application/json"}
+
+    response = requests.post(url, json=payload, headers=headers)
+    
+    if response.status_code == 200:
+        data = response.json()
+        print(f"Risk Score: {data['risk_score']} ({data['risk_level']})")
+        return data
+    else:
+        print(f"Error: {response.status_code}")
+        return None
+
+# Usage
+check_ip("8.8.8.8")</code></pre>
+                                </div>
+                            </div>
+
+                            <!-- PHP -->
+                            <div id="php-code" class="tab-pane">
+                                <div class="code-wrapper">
+                                    <button class="copy-btn" onclick="copyCode(this)"><i
+                                            class="fa-regular fa-copy"></i></button>
+                                    <pre><code class="language-php">&lt;?php
+$url = "http://your-domain.com/api/check";
+$data = array("target" => "8.8.8.8");
+$payload = json_encode($data);
+
+$ch = curl_init($url);
+curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+$result = curl_exec($ch);
+curl_close($ch);
+
+$response = json_decode($result, true);
+echo "Risk Score: " . $response['risk_score'] . " (" . $response['risk_level'] . ")";
+?&gt;</code></pre>
+                                </div>
+                            </div>
+
+                            <!-- JS -->
+                            <div id="js-code" class="tab-pane">
+                                <div class="code-wrapper">
+                                    <button class="copy-btn" onclick="copyCode(this)"><i
+                                            class="fa-regular fa-copy"></i></button>
+                                    <pre><code class="language-javascript">const checkIP = async (target) => {
+    try {
+        const response = await fetch('http://your-domain.com/api/check', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ target: target })
+        });
+        
+        const data = await response.json();
+        console.log(`Risk Score: ${data.risk_score} (${data.risk_level})`);
+        return data;
+    } catch (error) {
+        console.error('Error checking IP:', error);
+    }
+};
+
+// Usage
+checkIP('8.8.8.8');</code></pre>
+                                </div>
+                            </div>
+
+                            <!-- Go -->
+                            <div id="go-code" class="tab-pane">
+                                <div class="code-wrapper">
+                                    <button class="copy-btn" onclick="copyCode(this)"><i
+                                            class="fa-regular fa-copy"></i></button>
+                                    <pre><code class="language-go">package main
+
+import (
+    "bytes"
+    "encoding/json"
+    "fmt"
+    "net/http"
+)
+
+func main() {
+    url := "http://your-domain.com/api/check"
+    payload := map[string]string{"target": "8.8.8.8"}
+    jsonPayload, _ := json.Marshal(payload)
+
+    resp, err := http.Post(url, "application/json", bytes.NewBuffer(jsonPayload))
+    if err != nil {
+        fmt.Println("Error:", err)
+        return
+    }
+    defer resp.Body.Close()
+
+    var result map[string]interface{}
+    json.NewDecoder(resp.Body).Decode(&result)
+    fmt.Printf("Risk Score: %v (%v)\n", result["risk_score"], result["risk_level"])
+}</code></pre>
+                                </div>
+                            </div>
+
+                            <!-- cURL -->
+                            <div id="curl-code" class="tab-pane">
+                                <div class="code-wrapper">
+                                    <button class="copy-btn" onclick="copyCode(this)"><i
+                                            class="fa-regular fa-copy"></i></button>
+                                    <pre><code class="language-bash">curl -X POST http://your-domain.com/api/check \
+     -H "Content-Type: application/json" \
+     -d '{"target": "8.8.8.8"}'</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="response-format" class="docs-section">
+                    <h2>Response Format</h2>
+                    <p>The API returns a JSON object containing geolocation, network, security details, and risk
+                        analysis.</p>
+
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>risk_score</code></td>
+                                <td>float</td>
+                                <td>Final score (0-100). Higher is more dangerous.</td>
+                            </tr>
+                            <tr>
+                                <td><code>risk_level</code></td>
+                                <td>string</td>
+                                <td>Human readable level: safe, low, suspicious, high.</td>
+                            </tr>
+                            <tr>
+                                <td><code>resolved_ip</code></td>
+                                <td>string</td>
+                                <td>The actual IP address analyzed (useful for domain targets).</td>
+                            </tr>
+                            <tr>
+                                <td><code>security.is_vpn</code></td>
+                                <td>boolean</td>
+                                <td>True if the IP is identified as a VPN server.</td>
+                            </tr>
+                            <tr>
+                                <td><code>tags</code></td>
+                                <td>array</td>
+                                <td>List of security labels like "tor", "vpn", "malware_blacklist".</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="code-wrapper">
+                        <button class="copy-btn" onclick="copyCode(this)"><i class="fa-regular fa-copy"></i></button>
+                        <pre><code class="language-json">{
+  "input": "max.ru",
+  "resolved_ip": "1.2.3.4",
+  "location": {
+    "country": "Russia",
+    "city": "Moscow",
+    "lat": 55.75,
+    "lon": 37.61
+  },
+  "network": {
+    "asn": "AS12345",
+    "isp": "Example ISP",
+    "type": "hosting"
+  },
+  "security": {
+    "is_vpn": false,
+    "is_proxy": false,
+    "is_tor": false,
+    "is_datacenter": true,
+    "reports": 0,
+    "blacklists": []
+  },
+  "risk_score": 100,
+  "risk_level": "high",
+  "confidence_score": 90.0,
+  "tags": ["datacenter", "manual_block"],
+  "explanation": {
+    "user": {
+      "level": "high",
+      "message": "This IP address has a high risk level.",
+      "score": 100.0,
+      "main_concerns": ["High danger level"]
+    }
+  }
+}</code></pre>
+                    </div>
+                </div>
+
+                <div id="errors" class="docs-section">
+                    <h2>Error Codes</h2>
+                    <p>Our API uses standard HTTP response codes to indicate the success or failure of an API request.
+                    </p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Message</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>200</code></td>
+                                <td>OK</td>
+                                <td>Request succeeded.</td>
+                            </tr>
+                            <tr>
+                                <td><code>400</code></td>
+                                <td>Bad Request</td>
+                                <td>Invalid target (e.g. malformed IP or unresolvable domain).</td>
+                            </tr>
+                            <tr>
+                                <td><code>429</code></td>
+                                <td>Rate Limit Exceeded</td>
+                                <td>Too many requests from your IP. Standard limit is 100 req/min.</td>
+                            </tr>
+                            <tr>
+                                <td><code>500</code></td>
+                                <td>Internal Server Error</td>
+                                <td>Something went wrong on our end.</td>
+                            </tr>
+                            <tr>
+                                <td><code>503</code></td>
+                                <td>Service Unavailable</td>
+                                <td>Server is in emergency maintenance mode.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="risk-score" class="docs-section">
+                    <h2>Risk Scoring</h2>
+                    <p>Our scoring engine calculates a <strong>Risk Score</strong> from 0 (Safe) to 100 (Critical).</p>
+
+                    <h3>Calculated Factors</h3>
+                    <p>The score is built by summing weighted factors detected during analysis:</p>
+                    <ul>
+                        <li><strong>Fixed Weights</strong>: Tor Exit Node (+60), Proxy (+20), Hosting/Datacenter (+10).
+                        </li>
+                        <li><strong>Dynamic Weights</strong>: Based on blacklist presence and quantity of abuse reports.
+                        </li>
+                        <li><strong>Trust Mitigation</strong>: Known safe organizations (Google, Cloudflare, Apple)
+                            receive a significant risk reduction.</li>
+                    </ul>
+
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Level</th>
+                                <th>Score Range</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge"
+                                        style="background:rgba(16,185,129,0.2); color:#34d399">Safe</span></td>
+                                <td>0 - 14</td>
+                                <td>Clean residential or business IP. Trusted providers.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge"
+                                        style="background:rgba(251,191,36,0.2); color:#fbbf24">Low</span></td>
+                                <td>15 - 39</td>
+                                <td>Standard datacenter IP or minor noise.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge"
+                                        style="background:rgba(245,158,11,0.2); color:#f59e0b">Suspicious</span></td>
+                                <td>40 - 69</td>
+                                <td>Likely Proxy/VPN usage or suspicious hosting provider.</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge"
+                                        style="background:rgba(239,68,68,0.2); color:#f87171">High</span></td>
+                                <td>70 - 100</td>
+                                <td>Confirmed Threat, Tor Exit Nodes, or Manual Blocks.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="factors" class="docs-section">
+                    <h2>Risk Factors</h2>
+                    <p>Detailed indicators analyzed by our engine:</p>
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Severity</th>
+                                <th>Meaning</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>TOR_EXIT_NODE</code></td>
+                                <td>High</td>
+                                <td>IP is a known Tor exit node used for anonymous browsing.</td>
+                            </tr>
+                            <tr>
+                                <td><code>BLACKLIST_MALWARE</code></td>
+                                <td>High</td>
+                                <td>IP is linked to a Botnet C2 server or Malware distribution.</td>
+                            </tr>
+                            <tr>
+                                <td><code>BLACKLIST_ATTACK</code></td>
+                                <td>High</td>
+                                <td>IP is actively reporting mass-scanning or brute-force attacks.</td>
+                            </tr>
+                            <tr>
+                                <td><code>VPN_DETECTED</code></td>
+                                <td>Medium</td>
+                                <td>IP is linked to a VPN provider service.</td>
+                            </tr>
+                            <tr>
+                                <td><code>DATACENTER_IP</code></td>
+                                <td>Low</td>
+                                <td>Server/Hosting IP, typically not used by regular end-users.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Tab Switcher
+        function showTab(evt, tabId) {
+            const container = evt.currentTarget.closest('.code-tabs');
+            const tabpanes = container.getElementsByClassName("tab-pane");
+            for (let i = 0; i < tabpanes.length; i++) {
+                tabpanes[i].classList.remove("active");
+            }
+            const tablinks = container.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Copy Code Function
+        function copyCode(btn) {
+            const wrapper = btn.closest('.code-wrapper') || btn.closest('.tab-pane');
+            const code = wrapper.querySelector('code').innerText;
+
+            navigator.clipboard.writeText(code).then(() => {
+                const icon = btn.querySelector('i');
+                icon.className = 'fa-solid fa-check';
+                btn.classList.add('copied');
+
+                setTimeout(() => {
+                    icon.className = 'fa-regular fa-copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Smooth scroll & Active link handler
+        document.querySelectorAll('.docs-nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelectorAll('.docs-nav a').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+
+                const targetId = this.getAttribute('href');
+                const target = document.querySelector(targetId);
+
+                if (target) {
+                    window.scrollTo({
+                        top: target.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Highlight active section on scroll
+        window.addEventListener('scroll', () => {
+            let current = '';
+            const sections = document.querySelectorAll('.docs-section');
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 150) {
+                    current = '#' + section.getAttribute('id');
+                }
+            });
+
+            if (current) {
+                document.querySelectorAll('.docs-nav a').forEach(a => {
+                    a.classList.remove('active');
+                    if (a.getAttribute('href') === current) {
+                        a.classList.add('active');
+                    }
+                });
+            }
+        });
+        // Mobile Sidebar Toggle
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const docsSidebar = document.getElementById('docsSidebar');
+
+        if (sidebarToggle && docsSidebar) {
+            sidebarToggle.addEventListener('click', () => {
+                docsSidebar.classList.toggle('active');
+                sidebarToggle.classList.toggle('active');
+            });
+        }
+
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+
+        if (mobileMenuBtn && navLinks) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenuBtn.classList.toggle('active');
+                navLinks.classList.toggle('active');
+            });
+        }
+
+        // Close sidebar and menu when clicking links (mobile)
+        document.querySelectorAll('.docs-nav a, .nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 900) {
+                    docsSidebar.classList.remove('active');
+                    navLinks.classList.remove('active');
+                    if (mobileMenuBtn) {
+                        mobileMenuBtn.classList.remove('active');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

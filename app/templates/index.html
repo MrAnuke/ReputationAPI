@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Risk / Reputation API</title>
+    <meta name="description"
+        content="Professional IP Risk and Reputation Analysis API. Detect VPNs, Proxies, Tor nodes, and malicious IPs.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="background-glow"></div>
+
+    <header>
+        <div class="container">
+            <nav>
+                <div class="logo">
+                    <img src="/static/i.png" alt="Logo" class="logo-img" draggable="false"
+                        oncontextmenu="return false;">
+                    <span>IP Risk API</span>
+                </div>
+                <div class="nav-links" id="navLinks">
+                    <a href="#features">Features</a>
+                    <a href="/ping">Status</a>
+                    <a href="/docs" target="_blank">Docs</a>
+                    <a href="/ip/AdminPanel" class="btn-secondary">Admin Panel</a>
+                </div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+                    <span class="burger-line"></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>Analyze IP Reputation & Security Risks</h1>
+                    <p class="subtitle">Instantly detect VPNs, Proxies, Tor nodes, and malicious activity.
+                        <br>Enterprise-grade intelligence for your applications.
+                    </p>
+
+                    <div class="search-box">
+                        <div class="input-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="targetInput"
+                                placeholder="Enter IP address, domain (e.g. 8.8.8.8, google.com)" autofocus>
+                        </div>
+                        <button id="checkBtn" class="btn-primary">
+                            <span>Analyze</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="results-section" class="results hidden">
+            <div class="container">
+                <div class="results-grid">
+                    <!-- Security Score Card -->
+                    <div class="card score-card">
+                        <h3>Risk Score</h3>
+                        <div class="score-circle-container">
+                            <svg class="score-ring" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="54"></circle>
+                                <circle id="scoreRingProgress" class="ring-progress" cx="60" cy="60" r="54"></circle>
+                            </svg>
+                            <div class="score-value">
+                                <span id="riskScore">0</span>
+                                <span class="score-label" id="riskLevel">Safe</span>
+                            </div>
+                        </div>
+                        <div class="score-details" id="riskFactors">
+                            <!-- Factors will be injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Geo & Network Card -->
+                    <div class="card info-card">
+                        <h3><i class="fa-solid fa-globe"></i> Location & Network</h3>
+                        <div class="info-list">
+                            <div class="info-item">
+                                <span class="label">IP Address</span>
+                                <span class="value" id="resIp">---</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Location</span>
+                                <span class="value">
+                                    <span id="resFlag"></span> <span id="resLocation">---</span>
+                                </span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">ISP</span>
+                                <span class="value" id="resIsp">---</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">ASN</span>
+                                <span class="value" id="resAsn">---</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="label">Type</span>
+                                <span class="value tag" id="resType">---</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Details Card -->
+                    <div class="card security-card">
+                        <h3><i class="fa-solid fa-lock"></i> Security Analysis</h3>
+                        <div class="security-grid">
+                            <div class="sec-item" id="secVpn">
+                                <i class="fa-solid fa-network-wired"></i>
+                                <span>VPN</span>
+                                <span class="status">Possible</span>
+                            </div>
+                            <div class="sec-item" id="secProxy">
+                                <i class="fa-solid fa-server"></i>
+                                <span>Proxy</span>
+                                <span class="status">No</span>
+                            </div>
+                            <div class="sec-item" id="secTor">
+                                <i class="fa-solid fa-mask"></i>
+                                <span>Tor</span>
+                                <span class="status">No</span>
+                            </div>
+                            <div class="sec-item" id="secDatacenter">
+                                <i class="fa-solid fa-building"></i>
+                                <span>Hosting</span>
+                                <span class="status">No</span>
+                            </div>
+                        </div>
+                        <div class="blacklists-section">
+                            <h4>Blacklists</h4>
+                            <div class="tags-container" id="blacklistsContainer">
+                                <span class="tag safe">Clean</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map Card -->
+                    <div class="card map-card full-width">
+                        <h3><i class="fa-solid fa-map-location-dot"></i> Network Location</h3>
+                        <div id="map"
+                            style="height: 300px; border-radius: 12px; margin-top: 15px; border: 1px solid rgba(255,255,255,0.1);">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="raw-json-container">
+                    <button class="toggle-json" id="toggleJsonBtn">View Raw JSON</button>
+                    <pre><code id="jsonOutput"></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="container">
+                <h2>Why use IP Risk API?</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="icon-box"><i class="fa-solid fa-chart-line"></i></div>
+                        <h3>Intelligent Scoring</h3>
+                        <p>Advanced algorithm calculates risk scores (0-100) based on multiple factors including abuse
+                            history and network reputation.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon-box"><i class="fa-solid fa-user-secret"></i></div>
+                        <h3>Anonymizer Detection</h3>
+                        <p>Accurately identifies VPNs, Proxies, Tor exit nodes, and datacenter IP ranges used for
+                            masking identity.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon-box"><i class="fa-solid fa-bolt"></i></div>
+                        <h3>Real-time OSINT</h3>
+                        <p>Aggregates data from multiple open-source intelligence feeds to provide the most up-to-date
+                            security context.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 IP Risk API. Built for security professionals.</p>
+            <div class="footer-links">
+                <a href="#">API Documentation</a>
+                <a href="#">Terms of Service</a>
+                <a href="https://github.com/yourusername/project" target="_blank"><i class="fa-brands fa-github"></i>
+                    GitHub</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="/static/js/main.js"></script>
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+
+        if (mobileMenuBtn && navLinks) {
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenuBtn.classList.toggle('active');
+                navLinks.classList.toggle('active');
+            });
+
+            // Close menu when clicking a link
+            navLinks.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenuBtn.classList.remove('active');
+                    navLinks.classList.remove('active');
+                });
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found | IP Risk API</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .error-container {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .error-content {
+            z-index: 10;
+            max-width: 600px;
+            animation: fadeInVertical 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .error-code {
+            font-size: clamp(8rem, 20vw, 15rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 0;
+            background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 50%, #d946ef 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 30px var(--primary-glow));
+            letter-spacing: -5px;
+        }
+
+        .error-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .error-message {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .glitch-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            pointer-events: none;
+            opacity: 0.15;
+            user-select: none;
+        }
+
+        .glitch-text {
+            font-size: 25vw;
+            font-weight: 900;
+            color: var(--primary);
+            filter: blur(40px);
+        }
+
+        @keyframes fadeInVertical {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .btn-glow {
+            position: relative;
+            padding: 15px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .btn-glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px var(--primary-glow);
+            background: var(--primary-dark);
+        }
+
+        .btn-glow:hover::before {
+            left: 100%;
+        }
+
+        .floating-objects span {
+            position: absolute;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.1;
+            filter: blur(5px);
+            pointer-events: none;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0);
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 0.2;
+            }
+
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="background-glow"></div>
+
+    <div class="floating-objects" id="objects"></div>
+
+    <div class="error-container">
+        <div class="glitch-wrapper">
+            <div class="glitch-text">404</div>
+        </div>
+
+        <div class="error-content">
+            <h1 class="error-code">404</h1>
+            <h2 class="error-title">Endpoint Not Found</h2>
+            <p class="error-message">
+                The requested URL was not found on this server. It might have been moved,
+                deleted, or perhaps it never existed in this subnet.
+            </p>
+
+            <div class="action-group">
+                <a href="/" class="btn-glow">
+                    <i class="fa-solid fa-house"></i>
+                    Return to Safety
+                </a>
+                <a href="/docs" class="btn-glow"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);">
+                    <i class="fa-solid fa-book"></i>
+                    Check Documentation
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating background particles
+        const container = document.getElementById('objects');
+        const colors = ['#6366f1', '#a855f7', '#ec4899'];
+
+        for (let i = 0; i < 15; i++) {
+            const span = document.createElement('span');
+            const size = Math.random() * 50 + 10 + 'px';
+            span.style.width = size;
+            span.style.height = size;
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.top = Math.random() * 100 + 'vh';
+            span.style.background = colors[Math.floor(Math.random() * colors.length)];
+            span.style.animationDelay = Math.random() * 15 + 's';
+            span.style.animationDuration = Math.random() * 10 + 10 + 's';
+            container.appendChild(span);
+        }
+    </script>
+</body>
+
+</html>
